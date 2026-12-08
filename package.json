@@ -1,0 +1,56 @@
+{
+  "name": "latticesigner-sdk",
+  "version": "0.1.0",
+  "description": "ML-DSA (FIPS 204) keys, signing and Soroban authorization entries for Lattice Signer accounts on Stellar.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lattice-Signer/latticesigner-sdk.git"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "post-quantum",
+    "ml-dsa",
+    "smart-account"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@noble/post-quantum": "0.7.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@stellar/stellar-sdk": "17.5.0",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}
