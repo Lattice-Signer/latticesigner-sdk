@@ -1,5 +1,7 @@
 # latticesigner-sdk
 
+**Documentation:** <https://joseph-6.gitbook.io/lattice-signer-documentation/>
+
 TypeScript SDK for **post-quantum (ML-DSA) authorization of Stellar smart
 accounts**: generate keys, sign Soroban authorization entries and build the
 transactions for a [`pq-account`](https://github.com/Lattice-Signer/latticesigner-contract).
@@ -123,3 +125,13 @@ guarantees. See [SECURITY.md](SECURITY.md).
 
 [CONTRIBUTING.md](CONTRIBUTING.md), backlog in [docs/wave-issues.md](docs/wave-issues.md).
 Apache-2.0.
+
+## Maintainers
+
+| GitHub |
+| --- |
+| [ndyugwu](https://github.com/ndyugwu) |
+
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Lattice-Signer/latticesigner-sdk)](https://github.com/Lattice-Signer/latticesigner-sdk/graphs/contributors)
