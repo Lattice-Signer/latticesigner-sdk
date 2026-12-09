@@ -4,6 +4,7 @@ import {
   Operation,
   rpc,
   scValToNative,
+  TimeoutInfinite,
   TransactionBuilder,
   xdr,
   Account,
@@ -116,8 +117,13 @@ export interface PrepareParams {
   networkPassphrase: string;
   /** Inclusion fee in stroops. */
   fee?: string;
-  /** How many ledgers the authorization stays valid. */
+  /** How many ledgers the authorization and the transaction stay valid (default 60). */
   validForLedgers?: number;
+  /**
+   * Bound the transaction by the local clock instead of by ledger number. By
+   * default the transaction carries ledger bounds only, so a computer whose
+   * clock is behind the network cannot make it expire before submission.
+   */
   timeoutSeconds?: number;
 }
 
@@ -155,11 +161,20 @@ function expectSuccess(
 export async function prepareWithPqAuth(params: PrepareParams): Promise<PreparedTransaction> {
   const { server, source, operation, account, signers, networkPassphrase } = params;
   const sequence = source.sequenceNumber();
-  const build = (op: xdr.Operation, forSource: Account) =>
-    new TransactionBuilder(forSource, { fee: params.fee ?? "10000", networkPassphrase })
-      .addOperation(op)
-      .setTimeout(params.timeoutSeconds ?? 120)
-      .build();
+  const { sequence: latest } = await server.getLatestLedger();
+  const validUntilLedger = latest + (params.validForLedgers ?? 60);
+  const build = (op: xdr.Operation, forSource: Account) => {
+    const builder = new TransactionBuilder(forSource, {
+      fee: params.fee ?? "10000",
+      networkPassphrase,
+    }).addOperation(op);
+    if (params.timeoutSeconds !== undefined) {
+      builder.setTimeout(params.timeoutSeconds);
+    } else {
+      builder.setTimeout(TimeoutInfinite).setLedgerbounds(0, validUntilLedger);
+    }
+    return builder.build();
+  };
   // `build` advances the account's sequence number, so each draft gets a copy.
   const draftSource = () => new Account(source.accountId(), sequence);
 
@@ -167,10 +182,9 @@ export async function prepareWithPqAuth(params: PrepareParams): Promise<Prepared
     await server.simulateTransaction(build(operation, draftSource())),
     "recording",
   );
-  const { sequence: latest } = await server.getLatestLedger();
   const authEntries = await signAccountEntries(recorded.result?.auth ?? [], account, signers, {
     networkPassphrase,
-    validUntilLedger: latest + (params.validForLedgers ?? 60),
+    validUntilLedger,
   });
 
   const body = operation.body;

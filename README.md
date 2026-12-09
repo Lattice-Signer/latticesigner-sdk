@@ -76,7 +76,7 @@ A full testnet walk-through is in `latticesigner-demo`.
 | `authPayload(entry, options)` | The 32 bytes `__check_auth` will receive |
 | `signAuthEntry`, `signAccountEntries`, `entryAddress` | Fill authorization entry credentials |
 | `encodeSignatures`, `encodeKind` | `ScVal` encoding of the contract types |
-| `prepareWithPqAuth(params)` | Simulate, sign, re-simulate, assemble |
+| `prepareWithPqAuth(params)` | Simulate, sign, re-simulate, assemble. The transaction and the authorization stay valid for `validForLedgers` ledgers (default 60), measured by ledger number, not the local clock |
 | `resourceEstimate(tx)` | Instructions, bytes, footprint size, resource fee |
 | `deployAccountOperation`, `addSignerOperation`, `removeSignerOperation`, `transferOperation` | Operation builders |
 | `verifierKeyId(level, publicKey)` | Key id for `mldsa-verifier` (OpenZeppelin accounts) |

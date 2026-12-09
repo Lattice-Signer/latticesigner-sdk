@@ -88,6 +88,23 @@ describe("prepareWithPqAuth", () => {
     expect(prepared.estimate.instructions).toBe(5_000_000);
     expect(prepared.estimate.resourceFee).toBe(1234n);
     expect(prepared.returnValue).toBe(1);
+    // Ledger bounds, not the local clock, limit the transaction's life.
+    expect(prepared.transaction.timeBounds?.maxTime).toBe("0");
+    expect(prepared.transaction.ledgerBounds).toEqual({ minLedger: 0, maxLedger: 560 });
+  });
+
+  it("uses the local clock only when asked", async () => {
+    const prepared = await prepareWithPqAuth({
+      server: fakeServer([]),
+      source: source(),
+      operation: transferOperation(contractId(2), account, contractId(3), 250n),
+      account,
+      signers,
+      networkPassphrase: "Test SDF Network ; September 2015",
+      timeoutSeconds: 30,
+    });
+    expect(Number(prepared.transaction.timeBounds?.maxTime)).toBeGreaterThan(0);
+    expect(prepared.transaction.ledgerBounds).toBeUndefined();
   });
 
   it("reports a failed simulation", async () => {
